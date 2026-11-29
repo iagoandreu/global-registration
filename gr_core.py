@@ -872,7 +872,7 @@ TOOLTIP = ('Align one body onto another by shape alone.\n\n'
 PANELS = ['SolidModifyPanel', 'ParaMeshModifyPanel']
 
 
-def install(app, ui, created_handler_factory):
+def _install_native(app, ui, created_handler_factory):
     old = ui.commandDefinitions.itemById(CMD_ID)
     if old:
         old.deleteMe()
@@ -889,7 +889,7 @@ def install(app, ui, created_handler_factory):
     return placed
 
 
-def uninstall(ui):
+def _uninstall_native(ui):
     for pid in PANELS:
         panel = ui.allToolbarPanels.itemById(pid)
         if panel:
@@ -1296,3 +1296,21 @@ DEV_COMMANDS = {
     'inspect': dev_inspect,
     'export': dev_export,
 }
+
+# --- PSD toolbar tab (psd_tab.py, shared by the suite) ----------------------------------- #
+
+PSD_ENTRIES = [(CMD_ID, 'mesh')]
+
+
+def install(*args):
+    res = _install_native(*args)
+    import psd_tab
+    psd_tab.adopt(args[1], PSD_ENTRIES)
+    return res
+
+
+def uninstall(ui):
+    import psd_tab
+    for cid, _g in PSD_ENTRIES:
+        psd_tab.unplace(ui, cid)
+    _uninstall_native(ui)
