@@ -1297,20 +1297,20 @@ DEV_COMMANDS = {
     'export': dev_export,
 }
 
-# --- PSD toolbar tab (psd_tab.py, shared by the suite) ----------------------------------- #
+# --- PSI toolbar tab (psi_tab.py, shared by the suite) ----------------------------------- #
 
-PSD_ENTRIES = [(CMD_ID, 'mesh')]
+PSI_ENTRIES = [(CMD_ID, 'mesh')]
 
 
 def install(*args):
     res = _install_native(*args)
-    import psd_tab
-    psd_tab.adopt(args[1], PSD_ENTRIES)
+    import psi_tab
+    psi_tab.adopt(args[1], PSI_ENTRIES)
     return res
 
 
 def uninstall(ui):
-    import psd_tab
-    for cid, _g in PSD_ENTRIES:
-        psd_tab.unplace(ui, cid)
+    import psi_tab
+    for cid, _g in PSI_ENTRIES:
+        psi_tab.unplace(ui, cid)
     _uninstall_native(ui)
