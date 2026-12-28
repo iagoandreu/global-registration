@@ -44,7 +44,11 @@ CMD_NAME = 'Global Registration'
 
 CM = 10.0          # internal cm -> mm
 MM = 0.1           # mm -> internal cm
-NO_WINDOW = 0x08000000
+NO_WINDOW = 0x08000000 if os.name == 'nt' else 0
+# Fusion's embedded Python sets PYTHONHOME/PYTHONPATH; an external interpreter
+# inheriting them dies at startup (macOS), so launch it without them.
+EXT_ENV = {k: v for k, v in os.environ.items()
+           if not (k.startswith('PYTHON') or k == '__PYVENV_LAUNCHER__')}
 
 VERSION = '1.0.0'
 
@@ -139,7 +143,7 @@ def find_python():
         try:
             r = subprocess.run(c + ['-c', 'import numpy, scipy'],
                                capture_output=True, timeout=60,
-                               creationflags=NO_WINDOW)
+                               creationflags=NO_WINDOW, env=EXT_ENV)
             if r.returncode == 0:
                 return c
         except Exception:
@@ -227,7 +231,7 @@ def run_engine(fixed, moving, params, timeout=1800):
             'environment variable, or put the full path to the interpreter in '
             'python_path.txt next to the add-in.')
     r = subprocess.run(exe + [ENGINE, jp, op], capture_output=True, text=True,
-                       timeout=timeout, creationflags=NO_WINDOW)
+                       timeout=timeout, creationflags=NO_WINDOW, env=EXT_ENV)
     if not os.path.exists(op):
         raise RuntimeError('the registration engine produced nothing (rc=%s)\n%s\n%s'
                            % (r.returncode, r.stdout[-800:], r.stderr[-800:]))
